@@ -1,0 +1,79 @@
+{
+  "schema": "profile-experiment-freeze-1",
+  "rules": {
+    "version": "learned-profile-rules-1",
+    "minPresses": 3,
+    "minStableBlock": 8,
+    "minDiscriminatingPositions": 2,
+    "timingRatio": 1.2,
+    "partialCoverage": 0.75,
+    "maxProfiles": 8,
+    "maxTemplates": 64,
+    "maxModes": 64,
+    "maxComparisons": 2000000,
+    "maxFileBytes": 4194304
+  },
+  "code": [
+    {
+      "file": "offline/3B-5F.01/discovery.cjs",
+      "sha256": "7705e45ef1c9ff933a19c06cbbdd528148bd286be473a2bdbfac92cede465979"
+    },
+    {
+      "file": "offline/3B-5F.01/timing.cjs",
+      "sha256": "4f7769f59b55635eaf22619221518e7919de9d2879841343f0c3435d3129c7b1"
+    },
+    {
+      "file": "offline/3B-5F.01/io.cjs",
+      "sha256": "014aee8293fa03d3650b4860c3d87a608079df5805c541abafab708a872320e9"
+    },
+    {
+      "file": "offline/3B-5F.02/candidates.cjs",
+      "sha256": "81505ea38940c2806b3ee7680fc8b67a12afc2887af7c49d88c4a26480856623"
+    },
+    {
+      "file": "offline/3B-5F.02/features.cjs",
+      "sha256": "d39b737b81f6f55d4962f320e298eca26cc121962e06c8a81d4c827da3288e23"
+    },
+    {
+      "file": "offline/3B-5F.03/model.cjs",
+      "sha256": "7c869cfbf7c30b85ea39044ff062cd93fa289c72ac1f0ac22cc025ca5d7a627e"
+    },
+    {
+      "file": "offline/3B-5F.03/recognize.cjs",
+      "sha256": "92fc66c1982ac2f068450881ed7ed66892087df84588616336791e08ec19af75"
+    },
+    {
+      "file": "offline/3B-5F.03/shadow.cjs",
+      "sha256": "e3decce3bd5ab15d64949b09706e537211fb261871256f175951041ebbe6766f"
+    },
+    {
+      "file": "offline/3B-5F.03/cli.cjs",
+      "sha256": "702651af8b8cd8c800a485ac3daf59773f039e02a8643568052aa45ec192d460"
+    },
+    {
+      "file": "offline/3B-5F.03/experiment.cjs",
+      "sha256": "1cbd09c0343237cfe4f6ae3d8af9e544ce6cc9b3a5877caf444635e10451fa18"
+    },
+    {
+      "file": "offline/3B-5F.03/test.cjs",
+      "sha256": "2d0d2f4682dc520a01081ad63d77c02ca194fb553a8fc6fb6089fa0ca27a7ac2"
+    }
+  ],
+  "profile_sha256": "24a649f2bf5f2cf814308bf2a92ad3756287055853756e5d9b59e0aa65bcf382",
+  "training_press_count": 10,
+  "training_groups": [
+    {
+      "id": "A",
+      "independent_presses": 5,
+      "structure_sha256": "c6cea7e033a7e21bdee9492b9367492e6135dc8b27eb975f1a3b0cfb4ef216e8",
+      "source_sha256": "f7dfbbc846173b9606d80bc796180cc4460652f2ec4498669c222250a6cdf1e3"
+    },
+    {
+      "id": "B",
+      "independent_presses": 5,
+      "structure_sha256": "ed993778300e3308d88c4548590c89d8a6eb89061d67590cdce78cdbc4977298",
+      "source_sha256": "5ebcf487d5f9df0f9b947917383e5fdf5de261138e33504af60a7a4a8c2a67e6"
+    }
+  ],
+  "validation_policy": "ONE_SHOT_AFTER_FREEZE_NO_RETRAINING_OR_THRESHOLD_CHANGES"
+}

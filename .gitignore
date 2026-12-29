@@ -42,3 +42,6 @@ Thumbs.db
 /offline/**/*.features.json
 /offline/**/evaluation.json
 /offline/**/tests.log
+/offline/3B-5F.03/*.json
+*.profiles.json
+*.learned.json

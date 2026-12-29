@@ -10,6 +10,9 @@ derived JSON files are deliberately absent.
   structured output, retains competing phases and boundary alignments, and reports
   stable, variable or uncertain fields with independent-press evidence. Repeats
   from one press do not count as additional independent presses.
+* [3B-5F.03](3B-5F.03/README.md): learned conditional profiles and recognition,
+  with competing-profile evidence, bounded timing mapping and a one-shot frozen
+  validation runner. Actual profiles remain private, outside this repository.
 
 ```text
 node --test offline/3B-5F.01/test.cjs offline/3B-5F.02/test.cjs

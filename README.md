@@ -4,7 +4,8 @@ Firmware baseline: **3B-5D**, version **2.0.0-beta.3-deep.3b-b0.1**.
 The `src/`, `include/`, `data/`, `boards/` and `lib/` directories
 contain the coherent firmware checkpoint. Offline modules live separately under
 [offline/](offline/README.md): 3B-5F.01 structure discovery and the latest verified
-3B-5F.02 stable-feature extension. They are not integrated into firmware.
+3B-5F.02 stable-feature extension and 3B-5F.03 learned-profile recognition.
+They are not integrated into firmware. See the [3B-5F.03 validation table](docs/3B-5F.03_VALIDATION.md).
 
 See [development source notes](docs/DEVELOPMENT.md) for provenance, focused checks
 and exclusions. Firmware performance acceptance remains incomplete.
