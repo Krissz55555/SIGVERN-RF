@@ -1,0 +1,3 @@
+#pragma once
+#define SOC_EXTRAM_DATA_HIGH 0x3e000000u
+#define SOC_EXTRAM_DATA_SIZE 0x1000000u

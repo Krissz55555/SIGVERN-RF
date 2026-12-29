@@ -1,3 +1,5 @@
+#include "quick_shadow.h"
+#include "deep_analyzer.h"
 #include <Arduino.h>
 #include <RadioLib.h>
 #include <SPI.h>
@@ -792,6 +794,24 @@ void RadioManager::finalizeFrame(uint8_t radioId) {
 
   bool frameValid =
       validateFrame(lastRaw, count, totalDuration, rejectReason);
+
+  // Passive side tap after original base validation and V2 classification.
+  // Only explicit PressCapture sessions retain rejected/partial evidence.
+  // No route decision or payload is derived from this collector's result.
+  static_assert(kDeepAnalyzerMaxPulses >= SIGVERN_MAX_RAW_PULSES,
+                "Deep Analyzer must never truncate a FULL RAW capture");
+  deepAnalyzerObserve(rawCapture, v2Observation.decision, frameValid,
+                      finalizeReason == "edge_gap" || finalizeReason == "timeout_gap",
+                      rejectReason.c_str(), finalizeReason.c_str());
+
+#if SIGVERN_QUICK_SHADOW_ENABLE
+  // 3B-5B observer only: no result can affect the authoritative route below.
+  static_assert(quick_shadow::MaxRaw >= SIGVERN_MAX_RAW_PULSES,
+                "Shadow evidence must retain a complete RAW capture");
+  quick_shadow::observe(rawCapture, v2Observation.decision, frameValid,
+      finalizeReason == "edge_gap" || finalizeReason == "timeout_gap",
+      rejectReason.c_str(), finalizeReason.c_str());
+#endif
 
   // FIX5: RAW Learn accepts a base-valid short signal, but normal monitoring
   // deliberately classifies the same signal as background.  Remember the

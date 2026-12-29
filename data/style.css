@@ -1064,3 +1064,15 @@ h3 {
 }
 
 .brand-rf { color:#00c8f0; display:inline-block; margin-left:.16em; }
+#page-deep .card { padding: 22px; margin-bottom: 18px; line-height: 1.55; overflow-wrap: anywhere; }
+#page-deep .card h3 { margin: 0 0 12px; }
+#page-deep .card p { margin: 12px 0; }
+#page-deep .card details { margin-top: 14px; }
+#page-deep summary { cursor: pointer; }
+#page-deep .button:disabled { opacity: .42; cursor: not-allowed; }
+#deepSteps { grid-template-columns: repeat(auto-fit, minmax(min(100%, 360px), 1fr)); gap: 18px; }
+#deepSteps .card { margin-bottom: 0; }
+#deepLive { color: #66e79b; font-weight: 700; }
+#deepSession { display: block; margin-top: 18px; }
+#deepQuality { padding: 12px; border-left: 3px solid #e1b44e; }
+#deepExportToken { font-family: monospace; }

@@ -29,10 +29,46 @@
 <button class="tab-button" data-page="slots" type="button">RF Slots</button>
 <button class="tab-button" data-page="rxslots" type="button">RX Slots</button>
 <button class="tab-button" data-page="analyzer" type="button">RF Analyzer</button>
+<button class="tab-button" data-page="deep" type="button">Deep Analyzer</button>
 <button class="tab-button" data-page="settings" type="button">Settings</button>
 <button class="tab-button" data-page="system" type="button">System</button><button class="tab-button" data-page="diagnostics" type="button">Diagnostics</button>
 <button class="tab-button" data-page="about" type="button">About</button>
 </nav>
+<section class="page" id="page-deep">
+<div class="page-heading"><div><p class="eyebrow">FIVE SEPARATE PHYSICAL PRESSES</p><h2>Deep Analyzer</h2></div><button class="button button-secondary" id="deepRefresh" type="button">Refresh</button></div>
+<article class="card">
+<p>Use the same remote button for all five steps. Arm one capture, press once and release, then Finish and review every retained capture. Repeated bursts remain part of that one step. Use a new session for another button.</p>
+<strong id="deepSession">Loading collection status…</strong>
+<p id="deepPrompt"></p><p id="deepLive" role="status" aria-live="polite"></p>
+<p id="deepQuality" class="notice"></p>
+<div class="button-row">
+<button class="button button-primary" data-deep-command="start" disabled type="button">Start session</button>
+<button class="button button-primary" data-deep-command="arm" disabled type="button">Arm next press</button>
+<button class="button button-secondary" data-deep-command="finish" disabled type="button">Finish after release</button>
+<button class="button button-success" data-deep-command="accept" disabled type="button">Approve and keep</button>
+<button class="button button-secondary" data-deep-command="retry" disabled type="button">Archive and retry</button>
+<button class="button button-danger" data-deep-command="cancel" disabled type="button">End / discard session</button>
+</div>
+<p id="deepMessage" role="status" aria-live="polite">RAM collection is lost on reset. Download before ending a session. No automatic retry or transmission.</p>
+</article>
+<div class="status-grid" id="deepSteps"></div>
+<article class="card">
+<h3>Download retained collection</h3>
+<p>The diagnostic bundle includes every retained RAW array, original quality metadata, archived retries and loss indicators. It is not validated SGR-EVIDENCE. Failed attempts without safely retained RAW are recorded as such.</p>
+<button class="button button-primary" id="deepDownload" disabled type="button">Download diagnostic RAW + SHA-256</button>
+<details><summary>Qualified SGR-EVIDENCE v1</summary>
+<p>Available only when all five reviewed presses meet the strict quality gates and protected export is enabled in this firmware build. Download the diagnostic bundle too to retain failed retries.</p>
+<label class="field"><span>Private export token</span><input id="deepExportToken" type="password" maxlength="64" autocomplete="off" spellcheck="false"></label>
+<button class="button button-secondary" id="deepEvidence" disabled type="button">Prepare and download SGR-EVIDENCE</button>
+</details>
+</article>
+<article class="card"><h3>Structural analysis / Elemzés</h3>
+<p>Analyze all retained captures from the five reviewed presses. Partial or rejected RAW stays diagnostic. Timing similarity does not establish protocol identity, transmitter identity or replay suitability.</p>
+<div class="button-row"><button class="button button-primary" id="deepAnalyze" disabled type="button">Analyze five presses / Elemzés</button><button class="button button-secondary" id="deepAnalysisCancel" disabled type="button">Release analysis only</button></div>
+<p id="deepRecognition" role="status" aria-live="polite">Not run. Analysis starts only on request after five reviewed presses.</p>
+<div id="deepAnalysisResults"></div>
+</article>
+</section>
 <section class="page active" id="page-dashboard">
 <div class="page-heading"><div><p class="eyebrow">SYSTEM OVERVIEW</p><h2>Dashboard</h2></div><button class="button button-secondary" id="refreshStatusButton" type="button">Refresh</button></div>
 <div class="status-grid">
@@ -780,5 +816,6 @@
 </section>
 </div>
 <script src="/app.js"></script>
+<script src="/deep-capture.js"></script>
 </body>
 </html>

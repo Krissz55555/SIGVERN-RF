@@ -1,3 +1,12 @@
+#include "quick_shadow.h"
+#include "deep_analyzer.h"
+#include "deep_discovery.h"
+#include "press_capture.h"
+#include "press_analysis.h"
+#include "deep_evidence.h"
+#include "deep_export_runtime.h"
+#include "deep_export_http.h"
+#include <esp_timer.h>
 #include <Arduino.h>
 #include <freertos/FreeRTOS.h>
 #include <freertos/task.h>
@@ -48,6 +57,18 @@ void systemTask(void* parameter) {
   Serial.print(F("SystemTask started on Core "));
   Serial.println(xPortGetCoreID());
 
+#if SIGVERN_EXPORT_RUNTIME_ENABLE || SIGVERN_EXPORT_DIAG_ENABLE
+  static deep_export_runtime::Runtime exportRuntime(
+      deep_export_runtime::diagnostics(),
+      []()->uintptr_t { return reinterpret_cast<uintptr_t>(xTaskGetCurrentTaskHandle()); },
+      []()->uint64_t { return esp_timer_get_time(); });
+  exportRuntime.begin(deep_evidence_export::bootStorage());
+  deep_export_runtime::bindOwner(&exportRuntime);
+#endif
+
+#if SIGVERN_QUICK_SHADOW_ENABLE
+  quick_shadow::begin(); // owner binding only; no session allocation/auto ARM
+#endif
   uint32_t lastHealthLogMs = 0;
   uint32_t minimumObservedHeap = UINT32_MAX;
 
@@ -81,6 +102,14 @@ void systemTask(void* parameter) {
     mqttLoop();
     webLoop();
     dualCoreMetricsLoop();
+    deepAnalyzerPoll();
+    deepDiscoveryLoop(); // bounded passive analysis, Core 0 only
+    press_capture::loop(); // 3A: one closed-session packet copy; no pattern analysis
+    press_analysis::loop(uxQueueMessagesWaiting(rfEventQueue)!=0); // explicit 3B4, cooperative, RF first
+#if SIGVERN_QUICK_SHADOW_ENABLE
+    quick_shadow::loop(uxQueueMessagesWaiting(rfEventQueue)!=0);
+#endif
+    if (uxQueueMessagesWaiting(rfEventQueue) == 0) deep_evidence::loop();
 
     const uint32_t now = millis();
     const uint32_t currentHeap = ESP.getFreeHeap();
@@ -107,6 +136,12 @@ void systemTask(void* parameter) {
       Serial.println();
     }
 
+#if SIGVERN_EXPORT_RUNTIME_ENABLE || SIGVERN_EXPORT_DIAG_ENABLE
+    // All existing services and health reporting precede low-priority export.
+    // Queue emptiness is admission only, never a timing guarantee.
+    exportRuntime.cycle(uxQueueMessagesWaiting(rfEventQueue)!=0 || eventsThisPass==8);
+#endif
+    deep_export_http::cycle(uxQueueMessagesWaiting(rfEventQueue)!=0 || eventsThisPass==8);
     // Preserve the responsive Arduino-loop behavior while giving the idle task
     // and the ESP-IDF networking stack regular scheduling opportunities.
     vTaskDelay(1);
@@ -361,4 +396,18 @@ uint32_t rfEventProcessedCount() {
 
 uint32_t rfEventQueueDepth() {
   return rfEventQueue ? static_cast<uint32_t>(uxQueueMessagesWaiting(rfEventQueue)) : 0;
+}
+
+DualCoreStackSample dualCoreStackSample() {
+  DualCoreStackSample out;
+  // In this ESP-IDF port uxTaskGetStackHighWaterMark returns BYTES.
+  if (systemTaskHandle) {
+    out.systemAvailable=true;
+    out.systemMinimumFreeBytes=uxTaskGetStackHighWaterMark(systemTaskHandle);
+  }
+  if (radioTaskHandle) {
+    out.radioAvailable=true;
+    out.radioMinimumFreeBytes=uxTaskGetStackHighWaterMark(radioTaskHandle);
+  }
+  return out;
 }

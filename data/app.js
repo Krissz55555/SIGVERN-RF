@@ -363,7 +363,7 @@ function setGauge(gauge, label, value) {
 
 function setConnectionBadge(state, text) { elements.connectionBadge.className = `badge badge-${state}`; elements.connectionBadge.textContent = text; }
 const SIGVERN_PAGES = new Set([
-  "dashboard", "learn", "slots", "rxslots", "analyzer", "settings", "system", "diagnostics", "about"
+  "dashboard", "learn", "slots", "rxslots", "analyzer", "deep", "settings", "system", "diagnostics", "about"
 ]);
 
 function pageFromHash() {

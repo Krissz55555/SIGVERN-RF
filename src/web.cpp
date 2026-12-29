@@ -1,3 +1,8 @@
+#include "quick_shadow_web.h"
+#include "deep_analyzer.h"
+#include "deep_discovery_web.h"
+#include "press_capture_web.h"
+#include "press_analysis.h"
 #include <Arduino.h>
 #include <ArduinoJson.h>
 #include <WebServer.h>
@@ -591,6 +596,26 @@ void handleRadioApi() {
       rf2Diag.lastFinalizedAtMs ? millis() - rf2Diag.lastFinalizedAtMs : 0;
   rf2Capture["last_finalize_reason"] = rf2Diag.lastFinalizeReason;
   rf2Capture["last_validation_result"] = rf2Diag.lastValidationResult;
+
+  const DeepAnalyzerDiagnostics deep = deepAnalyzerGetDiagnostics();
+  JsonObject collector = doc["deep_analyzer"].to<JsonObject>();
+  collector["session_id"] = deep.sessionId;
+  collector["available"] = deep.available;
+  collector["state"] = deepAnalyzerStateName(deep.state);
+  collector["samples"] = deep.sampleCount;
+  collector["capacity"] = kDeepAnalyzerMaxSamples;
+  collector["max_pulses"] = kDeepAnalyzerMaxPulses;
+  collector["unknown"] = deep.unknownCount;
+  collector["ambiguous"] = deep.ambiguousCount;
+  collector["started_at_ms"] = deep.startedAtMs;
+  collector["session_ms"] = deep.sessionMs;
+  collector["allocated_bytes"] = deep.allocatedBytes;
+  collector["memory"] = deep.allocatedBytes ? "psram" : "none";
+  collector["skipped_known"] = deep.skippedKnown;
+  collector["skipped_invalid"] = deep.skippedInvalid;
+  collector["skipped_incomplete"] = deep.skippedIncomplete;
+  collector["busy_drops"] = deep.busyDrops;
+  collector["allocation_failures"] = deep.allocationFailures;
 
   const ProtocolDiagnosticsSnapshot protocolDiag =
       protocolDiagnosticsGetSnapshot();
@@ -1792,6 +1817,13 @@ void handleNotFound() {
 }  // namespace
 
 void webBegin() {
+#if SIGVERN_QUICK_SHADOW_CONTROL_ENABLE
+  quickShadowWebBegin(server);
+#endif
+  deepDiscoveryWebBegin(server);
+  pressCaptureWebBegin(server);
+  press_analysis::webBegin(server);
+  pressExportWebBegin(server);
   server.on("/", HTTP_GET, handleRoot);
 
   server.on("/style.css", HTTP_GET, []() {
@@ -1800,6 +1832,9 @@ void webBegin() {
 
   server.on("/app.js", HTTP_GET, []() {
     serveFile("/app.js", "application/javascript");
+  });
+  server.on("/deep-capture.js", HTTP_GET, []() {
+    serveFile("/deep-capture.js", "application/javascript");
   });
 
   server.on("/logo.svg", HTTP_GET, []() {
@@ -1849,7 +1884,11 @@ void webBegin() {
 }
 
 void webLoop() {
+#if SIGVERN_QUICK_SHADOW_CONTROL_ENABLE
+  quickShadowWebPoll(server);
+#else
   server.handleClient();
+#endif
   if (restartScheduled && static_cast<int32_t>(millis() - restartAtMs) >= 0) {
     restartScheduled = false;
     Serial.println("Restarting after configuration save");

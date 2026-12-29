@@ -133,3 +133,10 @@ uint32_t rfEventQueueDepth();
 
 void dualCoreMetricsLoop();
 uint8_t dualCoreLoad(uint8_t core);
+
+// Read-only preflight query; task bodies and RF queue paths are unchanged.
+struct DualCoreStackSample {
+  bool systemAvailable=false,radioAvailable=false;
+  uint32_t systemMinimumFreeBytes=0,radioMinimumFreeBytes=0;
+};
+DualCoreStackSample dualCoreStackSample();

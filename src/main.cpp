@@ -1,3 +1,7 @@
+#include "deep_analyzer.h"
+#include "deep_export_diag.h"
+#include "deep_export_boot_storage.h"
+#include "hardware_preflight.h"
 #include <Arduino.h>
 #include <LittleFS.h>
 
@@ -65,6 +69,9 @@ void setup() {
     Serial.println(F("  PSRAM detected and available"));
   }
 
+  // Arduino has initialized PSRAM before setup. One attempt before any RF startup.
+  hardware_preflight::bootMemoryBegin();
+
   if (!LittleFS.begin()) {
     Serial.println(F("LittleFS mount failed"));
   } else {
@@ -78,14 +85,16 @@ void setup() {
     return;
   }
   sigvernScratch = psramSystemScratch();
-  if (!analyzerBegin()) {
+  const bool analyzerOk=analyzerBegin();
+  if (!analyzerOk) {
     Serial.println(F("FATAL: Analyzer PSRAM initialization failed"));
     return;
   }
 
   configBegin();
 
-  if (!protocolEngineBegin()) {
+  const bool v2Ok=protocolEngineBegin();
+  if (!v2Ok) {
     Serial.println(F("WARNING: V2 Protocol Engine initialization failed"));
   }
 
@@ -95,8 +104,9 @@ void setup() {
 
   wifiBegin();
 
+  bool radioOk=false;
   if (config.radio1Enabled || config.radio2Enabled) {
-    Radio.begin();
+    radioOk=Radio.begin();
   } else {
     Serial.println(F("Both CC1101 radios are disabled in System"));
   }
@@ -112,6 +122,19 @@ void setup() {
   Serial.print(F("Free heap after startup: "));
   Serial.println(ESP.getFreeHeap());
 
+  const bool deepOk=deepAnalyzerBegin();
+  if (!deepOk) {
+    Serial.println(F("WARNING: Deep Analyzer unavailable; RF continues"));
+  }
+#if SIGVERN_DEEP_ANALYZER_BOOT_SESSION_MS > 0
+  if (!deepAnalyzerStart(SIGVERN_DEEP_ANALYZER_BOOT_SESSION_MS)) {
+    Serial.println(F("WARNING: Deep Analyzer session could not start"));
+  }
+#endif
+
+  hardware_preflight::startupResult(v2Ok,analyzerOk,deepOk,radioOk,config.radio1Enabled,config.radio2Enabled);
+
+  deep_export_diag::begin();
   if (!dualCoreBegin()) {
     Serial.println(F("FATAL: dual-core runtime failed to start"));
   }
@@ -121,9 +144,17 @@ void loop() {
   if (!delayedMemoryReportPrinted && millis() - bootStartedAtMs >= 5000UL) {
     delayedMemoryReportPrinted = true;
     printMemoryDiagnostics();
+    hardware_preflight::startupSample();
   }
+
+  hardware_preflight::poll();
+  deep_export_diag::poll();
 
   // Sigvern recurring work runs in pinned FreeRTOS tasks after setup(). Keep the
   // Arduino loop task dormant so it does not compete with RadioTask on Core 1.
+#if SIGVERN_EXPORT_DIAG_ENABLE
+  vTaskDelay(pdMS_TO_TICKS(10));
+#else
   vTaskDelay(pdMS_TO_TICKS(1000));
+#endif
 }
