@@ -1,5 +1,6 @@
 #include "quick_shadow_control.h"
 #include "quick_shadow_web.h"
+#include "learned_shadow_runtime.h"
 #if SIGVERN_QUICK_SHADOW_CONTROL_ENABLE
 #include <WebServer.h>
 #include "deep_analyzer_platform.h"
@@ -48,6 +49,10 @@ void handle(WebServer& server, Operation operation) {
   server.send(http, "application/json", valid ? response : "{\"error\":\"invalid_arguments\"}");
   const uint32_t elapsed = quick_shadow_platform::nowUs() - began;
   if (elapsed > maxHandlerUs) maxHandlerUs = elapsed;
+#if SIGVERN_LEARNED_SHADOW_ENABLE
+  if(operation==Operation::LEARNED_START||operation==Operation::LEARNED_STATUS||operation==Operation::LEARNED_CANCEL)
+    learned_shadow_runtime::webCallCompleted(elapsed);
+#endif
 }
 }
 void quickShadowWebBegin(WebServer& server) {
@@ -61,6 +66,11 @@ void quickShadowWebBegin(WebServer& server) {
   server.on("/api/quick-shadow/approve", HTTP_POST, [&server](){handle(server, Operation::APPROVE);});
   server.on("/api/quick-shadow/cancel", HTTP_POST, [&server](){handle(server, Operation::CANCEL);});
   server.on("/api/quick-shadow/discard", HTTP_POST, [&server](){handle(server, Operation::DISCARD);});
+#if SIGVERN_LEARNED_SHADOW_ENABLE
+  server.on("/api/quick-shadow/recognition/start", HTTP_POST, [&server](){handle(server, Operation::LEARNED_START);});
+  server.on("/api/quick-shadow/recognition/status", HTTP_GET, [&server](){handle(server, Operation::LEARNED_STATUS);});
+  server.on("/api/quick-shadow/recognition/cancel", HTTP_POST, [&server](){handle(server, Operation::LEARNED_CANCEL);});
+#endif
 }
 void quickShadowWebPoll(WebServer& server) {
   const uint32_t began = quick_shadow_platform::nowUs();

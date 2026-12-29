@@ -33,6 +33,7 @@ Thumbs.db
 *.pem
 *.key
 **/export_http_secret.h
+**/learned_shadow_private_profiles.h
 /data/*.json
 /tests/quick_learn_fixtures/
 /tests/fixtures/*

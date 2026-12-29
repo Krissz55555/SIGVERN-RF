@@ -9,7 +9,8 @@
 #endif
 
 namespace quick_shadow_control {
-enum class Operation { STATUS, START, ARM, FINISH, APPROVE, CANCEL, DISCARD, PACKET, PAIR };
+enum class Operation { STATUS, START, ARM, FINISH, APPROVE, CANCEL, DISCARD, PACKET, PAIR,
+  LEARNED_START, LEARNED_STATUS, LEARNED_CANCEL };
 struct Request {
   Operation operation = Operation::STATUS;
   const char* accessToken = nullptr;

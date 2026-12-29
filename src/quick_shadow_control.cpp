@@ -1,4 +1,5 @@
 #include "quick_shadow_control.h"
+#include "learned_shadow_runtime.h"
 #include "quick_shadow_platform.h"
 #include "deep_evidence_sha256.h"
 #include <cstdio>
@@ -105,6 +106,11 @@ int execute(const Request& request, uint64_t boot, const char* expectedToken, ch
       result = readPacket(request.session, request.revision, request.press, request.packet, metadata,
                           request.offset, raw, 64, copied); break;
     case Operation::PAIR: result = readPair(request.session, request.revision, request.pair, pair); break;
+#if SIGVERN_LEARNED_SHADOW_ENABLE
+    case Operation::LEARNED_START: result=learned_shadow_runtime::start(request.session,request.revision);break;
+    case Operation::LEARNED_STATUS: break;
+    case Operation::LEARNED_CANCEL: result=learned_shadow_runtime::cancel();break;
+#endif
     default: return error(output, capacity, 400, "unknown_operation");
   }
   if (result != Result::OK) return resultError(result, output, capacity);
@@ -127,6 +133,19 @@ int execute(const Request& request, uint64_t boot, const char* expectedToken, ch
     unsigned(request.operation), (unsigned long long)boot, (unsigned long)after.session, (unsigned long)after.revision,
     unsigned(after.state), unsigned(after.verdict), unsigned(after.failure), unsigned(after.deepDiagnosticAllowed), unsigned(after.deepRecommended));
   diagnostics(w, after);
+#if SIGVERN_LEARNED_SHADOW_ENABLE
+  if(request.operation==Operation::LEARNED_START||request.operation==Operation::LEARNED_STATUS||request.operation==Operation::LEARNED_CANCEL){
+    learned_shadow_runtime::Summary learned;
+    const auto got=learned_shadow_runtime::summary(learned);if(got!=Result::OK)return resultError(got,output,capacity);
+    w.append(",\"learned_shadow\":{\"state\":%u,\"session_id\":%lu,\"revision\":%lu,\"profiles\":%u,\"allocated_bytes\":%lu,\"max_core0_call_us\":%lu,\"over_750us_calls\":%lu,\"rf_deferred\":%lu,\"copied_pulses\":%lu,\"performance\":\"NOT_PROVEN\",\"rx_verified\":false,\"slot_write_authorized\":false,\"tx_authorized\":false,\"press\":[",
+      unsigned(learned.state),(unsigned long)learned.session,(unsigned long)learned.revision,learned.profiles,(unsigned long)learned.allocatedBytes,
+      (unsigned long)learned.maxCore0CallUs,(unsigned long)learned.over750Calls,(unsigned long)learned.rfDeferred,(unsigned long)learned.copiedPulses);
+    for(unsigned i=0;i<2;++i){const auto& p=learned.press[i];w.append("%s{\"decision\":\"%s\",\"matched_profile_index\":%u,\"failure\":%u,\"work\":%lu,\"comparisons\":%lu}",i?",":"",learned_shadow::decisionName(p.decision),p.matched,unsigned(p.failure),(unsigned long)p.work,(unsigned long)p.comparisons);}
+    w.append("],\"max_web_handler_us\":%lu,\"over_750us_web_calls\":%lu,\"qualified_evidence\":false,\"timing_gate\":\"%s\"}",
+      (unsigned long)learned.maxWebHandlerUs,(unsigned long)learned.over750WebCalls,
+      learned.over750Calls||learned.over750WebCalls||after.maxCore0CallUs>750?"FAIL":"NOT_PROVEN");
+  }
+#endif
   w.append(",\"allocated_bytes\":%lu,\"pairs\":%u,\"work\":%lu,\"max_slice_us\":%lu,\"max_copy_us\":%lu,\"max_core0_call_us\":%lu,\"max_observe_call_us\":%lu,\"core0_busy\":%lu",
     (unsigned long)after.allocatedBytes, after.pairs, (unsigned long)after.work, (unsigned long)after.maxSliceUs,
     (unsigned long)after.maxCopyUs, (unsigned long)after.maxCore0CallUs, (unsigned long)after.maxObserveCallUs, (unsigned long)after.core0Busy);

@@ -1,4 +1,5 @@
 #include "quick_shadow.h"
+#include "learned_shadow_runtime.h"
 #include "deep_analyzer.h"
 #include "deep_discovery.h"
 #include "press_capture.h"
@@ -69,6 +70,9 @@ void systemTask(void* parameter) {
 #if SIGVERN_QUICK_SHADOW_ENABLE
   quick_shadow::begin(); // owner binding only; no session allocation/auto ARM
 #endif
+#if SIGVERN_LEARNED_SHADOW_ENABLE
+  learned_shadow_runtime::begin(); // owner-only binding, never START/ARM
+#endif
   uint32_t lastHealthLogMs = 0;
   uint32_t minimumObservedHeap = UINT32_MAX;
 
@@ -108,6 +112,9 @@ void systemTask(void* parameter) {
     press_analysis::loop(uxQueueMessagesWaiting(rfEventQueue)!=0); // explicit 3B4, cooperative, RF first
 #if SIGVERN_QUICK_SHADOW_ENABLE
     quick_shadow::loop(uxQueueMessagesWaiting(rfEventQueue)!=0);
+#endif
+#if SIGVERN_LEARNED_SHADOW_ENABLE
+    learned_shadow_runtime::loop(uxQueueMessagesWaiting(rfEventQueue)!=0);
 #endif
     if (uxQueueMessagesWaiting(rfEventQueue) == 0) deep_evidence::loop();
 

@@ -1,0 +1,94 @@
+{
+  "schema": "shadow-source-overlay-1",
+  "base_dev_commit": "ab2147f2536fecea4809557eeac27739ec042516",
+  "feature": "3B-5F.04",
+  "default_enabled": false,
+  "physical_750us_acceptance": "NOT_PROVEN_PREVIOUS_4891us_FAIL_OPEN",
+  "actual_profiles_or_raw_included": false,
+  "files": [
+    {
+      "path": "include/learned_shadow_engine.h",
+      "sha256": "4457b1a36bc3ca8245d246c1e8adcfbdfcea229ae15a4420f27e1fa5d1eb314f"
+    },
+    {
+      "path": "include/learned_shadow_runtime.h",
+      "sha256": "9881930c5b412022e4737631488183fe21819aa991c5ecda0815fd0954e2f6e4"
+    },
+    {
+      "path": "include/quick_shadow_control.h",
+      "sha256": "d99c3ea09e94277d19b7032515915f5c0bb6f60a80a4412e9768c81fd3fe0435"
+    },
+    {
+      "path": "src/learned_shadow_engine.cpp",
+      "sha256": "6d3cb6ef32b2d0c5a175c286c476a910caa0520167f34d6efc48d8d15eb8e80e"
+    },
+    {
+      "path": "src/learned_shadow_runtime.cpp",
+      "sha256": "3ef933114ce8842f81427e9ec9da0518c9ebdd90e0c523faba1ccaed60f1bd5d"
+    },
+    {
+      "path": "src/learned_shadow_profiles.cpp",
+      "sha256": "026a6d63d150b1eaf2c9d331369a5a5d5f5cc5b31649d585aad4e75fe3b09be8"
+    },
+    {
+      "path": "src/dualcore.cpp",
+      "sha256": "358d8b188fba96f7843cb4addb0e65e43b0ed98913686edcba73ab7f4265e1f6"
+    },
+    {
+      "path": "src/quick_shadow_control.cpp",
+      "sha256": "4e43ff45f20465178bb9390edeee2c6b9892870b997a88195e9af0a9f5227520"
+    },
+    {
+      "path": "src/quick_shadow_web.cpp",
+      "sha256": "d4538f3d37d20c9b9daac3d2eccec720cf8baa002c5544324e06206db9fdda1c"
+    },
+    {
+      "path": "platformio.ini",
+      "sha256": "cf223a36f69217d5575b67666438f9dcb4c587aaa552778cc31741b6804cdbde"
+    },
+    {
+      "path": "tools/build_learned_shadow.py",
+      "sha256": "8bacb602475a31752a106c15bd04afb51ee5108d21095a9c71b9068de16da2ac"
+    },
+    {
+      "path": "tools/compile_shadow_profile.cjs",
+      "sha256": "6bfa17814832d661f1863cea82619a6b079511f87f22e0b76f2cabd568607259"
+    },
+    {
+      "path": "tools/learned_shadow_build.py",
+      "sha256": "78f04be50eefc11bc38ccbd94a61fe59977ea6ac464074ec9263ab8bdac16c0d"
+    },
+    {
+      "path": "tools/verify_source_layout.cjs",
+      "sha256": "f99c557f22e2c97108492d6d26908d403b32eb892df4212133c3c5d0c1b6f9b1"
+    },
+    {
+      "path": "tools/verify_shadow_diagnostics.py",
+      "sha256": "92f2df89a4c39504aaafc77837ff2951162b17bf46051fd5d0dd09d3de7f0558"
+    },
+    {
+      "path": "tests/learned_shadow_disabled_test.cpp",
+      "sha256": "61203e50bd1e58e75e8646d28297121c15545a721d235df57312ce4b17505ddc"
+    },
+    {
+      "path": "tests/learned_shadow_driver.cpp",
+      "sha256": "c0c8ebe56bfcdd0846bc35aa955dc3a902444ee94b6514f1929e329297296ed6"
+    },
+    {
+      "path": "tests/learned_shadow_limits_test.cpp",
+      "sha256": "4b27afbb492b7729bfc98f54f95f94ea6db85a68fa8a1999987de312959a0970"
+    },
+    {
+      "path": "tests/learned_shadow_parity.cjs",
+      "sha256": "f9373415f2188038a6b0e7c977f986ee312af69ad7cfb569160379952fece581"
+    },
+    {
+      "path": "tests/learned_shadow_runtime_test.cpp",
+      "sha256": "a4ecc808c8e7836ba81827a89c6a416f78569ad7ee5d3883a119c77dc531bc08"
+    },
+    {
+      "path": "tests/run_learned_shadow_host.py",
+      "sha256": "7ddbe7fe4c14a7b49be6c49fd9ddaaee6dc3e721f04b50a9dfa862d93ce00a6a"
+    }
+  ]
+}

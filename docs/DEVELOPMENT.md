@@ -1,5 +1,9 @@
 # Development source snapshot
 
+Current extension: [3B-5F.04 Shadow query integration](3B-5F.04_SHADOW.md).
+Its explicit source overlay is `3B-5F.04_SOURCE.json`; the original import hashes
+below remain the historical baseline. The structure verifier checks both layers.
+
 Base: `origin/esp32-s3` at `0a8161a038139eb9e821177401a9fe4f805e124d`.
 Only `dev` is published; the ESP32-S3 and ESP8266 branch refs are preserved.
 
@@ -54,4 +58,5 @@ build trees, repeated checkpoint/export archives and historical packaging tools.
 Old waveform notes and waveform-dependent legacy tests were also removed from
 the new branch tip; original local checkpoints and existing Git history remain
 untouched. The exact legacy omissions are listed in the provenance manifest.
-This publication does not add profiles, RX Slot activation or firmware integration.
+No real profiles or device actions are published. The current query-only Shadow
+port is a separately documented opt-in overlay, with no RX Slot activation or TX.
