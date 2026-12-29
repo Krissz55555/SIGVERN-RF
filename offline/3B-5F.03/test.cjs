@@ -36,6 +36,40 @@ test('learns arbitrary stable regions and recognizes unseen variable content',()
   }
 });
 
+test('single-profile stability is not contrast proof, including repeated observations',()=>{
+  const lib=train(groups().slice(0,1));
+  assert.ok(lib.profiles[0].templates.length>0);
+  assert.ok(lib.profiles[0].templates.every(t=>t.contrasts.length===0&&!t.distinctive));
+  for(const repeats of [1,10]){
+    const result=one(clone(lib),query(sequence(29,7,0),repeats));
+    assert.equal(result.status,'INSUFFICIENT_EVIDENCE');assert.equal(result.matched_profile,null);
+    assert.equal(result.profiles[0].qualified_templates,0);
+    assert.ok(result.profiles[0].non_discriminating_exact>0);
+  }
+  // Previously serialized single-profile libraries must not bypass the fix.
+  const legacy=clone(lib);legacy.profiles[0].templates[0].distinctive=true;
+  assert.throws(()=>one(legacy,query(sequence(29,7,0))),/INVALID_TEMPLATE_DISTINCTIVENESS/);
+});
+
+test('multi-profile decisions still require independently established contrasts',()=>{
+  const lib=clone(train(groups()));
+  assert.ok(lib.profiles.every(p=>p.templates.some(t=>t.distinctive&&t.contrasts.length>0&&
+    t.contrasts.every(c=>c.established&&c.stable_differences.length>=RULES.minDiscriminatingPositions))));
+  for(const kind of [0,1]){
+    const result=one(lib,query(sequence(29,7,kind)));
+    assert.equal(result.status,'MATCH');assert.equal(result.matched_profile,'group_'+kind);
+    assert.equal(result.profiles.find(p=>p.profile==='group_'+(1-kind)).status,'UNKNOWN');
+  }
+  const identical=groups();identical[1].structure=clone(identical[0].structure);
+  const shared=train(identical);
+  assert.ok(shared.profiles.every(p=>p.templates.every(t=>!t.distinctive)));
+  assert.equal(one(shared,query(sequence(29,7,0))).status,'AMBIGUOUS');
+  const insufficient=groups();insufficient[1].structure.presses=insufficient[1].structure.presses.slice(0,2);
+  const unproven=train(insufficient);
+  assert.ok(unproven.profiles[0].templates.every(t=>!t.distinctive));
+  assert.equal(one(unproven,query(sequence(29,7,0))).status,'INSUFFICIENT_EVIDENCE');
+});
+
 test('physical repeats are reliability observations, never independent samples',()=>{
   const gs=groups(),lib=train(gs),a=one(lib,query(sequence(29,7,0))),b=one(lib,query(sequence(29,7,0),10));
   assert.equal(a.status,b.status);assert.equal(b.independent_sample_count,1);

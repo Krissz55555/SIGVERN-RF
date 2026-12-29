@@ -6,6 +6,8 @@ const RULES=Object.freeze({version:'learned-profile-rules-1',minPresses:3,minSta
   maxTemplates:64,maxModes:64,maxComparisons:2000000,maxFileBytes:4*1024*1024});
 const badLimits=xs=>xs.some(x=>/^(?:FAMILY_LIMIT|CANDIDATE_OR_SYMBOL_LIMIT|ANALYSIS_BUDGET_LIMIT)$/.test(x));
 const descriptor=h=>({phase:h.phase,polarity:h.polarity,length:h.length,anchor:h.anchor});
+// Stability within one group does not prove separation from any other group.
+const provenDistinctive=contrasts=>contrasts.length>0&&contrasts.every(c=>c.established);
 
 function train(groups){
   if(!Array.isArray(groups)||!groups.length||groups.length>RULES.maxProfiles)throw Error('PROFILE_GROUP_LIMIT');
@@ -49,7 +51,7 @@ function train(groups){
         }
         templates.push({...d,begin:field.begin,end:field.end,symbols,
           independent_press_support:g.pressIds.length,training_counts:h.counts,
-          contrasts,distinctive:contrasts.every(c=>c.established)});
+          contrasts,distinctive:provenDistinctive(contrasts)});
       }
     }
     if(!templates.length)rejections.push('NO_SUPPORTED_STABLE_BLOCK');
@@ -96,7 +98,7 @@ function validateLibrary(lib){
          new Set(c.stable_differences).size!==c.stable_differences.length||c.stable_differences.some(i=>!Number.isSafeInteger(i)||i<t.begin||i>=t.end)||
          c.established!==(c.stable_differences.length>=RULES.minDiscriminatingPositions))throw Error('INVALID_TEMPLATE_CONTRASTS');
     }
-    if(t.distinctive!==t.contrasts.every(c=>c.established))throw Error('INVALID_TEMPLATE_DISTINCTIVENESS');
+    if(t.distinctive!==provenDistinctive(t.contrasts))throw Error('INVALID_TEMPLATE_DISTINCTIVENESS');
   }
 }
 module.exports={RULES,train,validateLibrary};
