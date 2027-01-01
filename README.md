@@ -475,8 +475,8 @@ Created and maintained by **Kocsis Krisztián**, with implementation assistance,
 <!-- SIGVERN_STATS_START -->
 ## SIGVERN RF Statistics
 
-- Repository views: **1748**
-- Repository clones: **2010**
+- Repository views: **1751**
+- Repository clones: **2040**
 - Tracking since: **2026-08-07**
 
 <!-- SIGVERN_STATS_END -->
